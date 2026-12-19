@@ -300,8 +300,35 @@ ul, ol { padding-left: 1.25rem; }
 .member-summary li strong { min-width: 130px; }
 .compact-form-card form { align-items: end; }
 
-.attendance-table-wrap { overflow-x: auto; }
-.attendance-table { min-width: 520px; }
+.attendance-table-wrap {
+  overflow: auto;
+  max-height: 75vh;
+  max-height: 75dvh;
+  -webkit-overflow-scrolling: touch;
+}
+.attendance-table {
+  min-width: 520px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.attendance-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+.attendance-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+.attendance-table tbody th:first-child,
+.attendance-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 #dde3ec;
+}
 .attendance-all-row th,
 .attendance-day th { text-align: left; }
 .attendance-all-row td,
@@ -312,7 +339,7 @@ ul, ol { padding-left: 1.25rem; }
 .attendance-table td:not(:first-child) { text-align: center; }
 .attendance-table input[type="checkbox"] { width: 18px; height: 18px; }
 .attendance-table input:not([type="checkbox"]) { width: 72px; padding: 0.25rem 0.35rem; }
-.attendance-day th { background: #f4f6fa; padding: 0.25rem 0.4rem; }
+.attendance-table .attendance-day th { background: #f4f6fa; padding: 0.25rem 0.4rem; }
 .attendance-day .event-picker-expand { display: inline-flex; vertical-align: middle; }
 [data-attendance-day].collapsed tr:not(.attendance-day) { display: none; }
 
@@ -371,7 +398,8 @@ button.secondary {
   .form-grid { grid-template-columns: 1fr; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   main { padding: 0.55rem; }
-  table { display: block; overflow-x: auto; }
+  table:not(.attendance-table) { display: block; overflow-x: auto; }
+  .attendance-table { display: table; }
   .family-cards li,
   .member-row { align-items: stretch; flex-direction: column; grid-template-columns: 1fr; }
 }
