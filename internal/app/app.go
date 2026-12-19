@@ -12,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -1880,6 +1881,9 @@ func buildEventPickers(events []store.Event) []eventPicker {
 		}
 		pickers[index].Events = append(pickers[index].Events, event)
 	}
+	sort.SliceStable(pickers, func(i, j int) bool {
+		return strings.ToLower(pickers[i].Name) < strings.ToLower(pickers[j].Name)
+	})
 	return pickers
 }
 

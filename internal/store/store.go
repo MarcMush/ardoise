@@ -1326,7 +1326,7 @@ func (s *Store) addDefaultParticipationsTx(tx *sql.Tx, tripID, eventID int64, da
 func (s *Store) ListEvents(tripID int64) ([]Event, error) {
 	rows, err := s.DB.Query(
 		`SELECT id, trip_id, name, event_date, event_type, series_id, deleted_at
-		 FROM events WHERE trip_id = ? AND deleted_at = 0 ORDER BY event_date, id`,
+		 FROM events WHERE trip_id = ? AND deleted_at = 0 ORDER BY event_date, name COLLATE NOCASE, id`,
 		tripID,
 	)
 	if err != nil {
@@ -2054,7 +2054,7 @@ func (s *Store) ListBills(tripID int64) ([]Bill, error) {
 	rows, err := s.DB.Query(
 		`SELECT id, trip_id, description, bill_date, payer_person_id,
 		        amount_mode, unit_amount_cents, amount_cents, note, deleted_at
-		 FROM bills WHERE trip_id = ? AND deleted_at = 0 ORDER BY bill_date DESC, id DESC`,
+		 FROM bills WHERE trip_id = ? AND deleted_at = 0 ORDER BY bill_date DESC, description COLLATE NOCASE, id DESC`,
 		tripID,
 	)
 	if err != nil {
@@ -2324,11 +2324,11 @@ func (s *Store) ListDeletedEntities(tripID int64) ([]DeletedEntity, error) {
 		entityType string
 		query      string
 	}{
-		{"family", `SELECT id, name, deleted_at FROM families WHERE trip_id = ? AND deleted_at <> 0`},
-		{"person", `SELECT id, name, deleted_at FROM people WHERE trip_id = ? AND deleted_at <> 0`},
-		{"event", `SELECT id, name, deleted_at FROM events WHERE trip_id = ? AND deleted_at <> 0`},
-		{"bill", `SELECT id, description, deleted_at FROM bills WHERE trip_id = ? AND deleted_at <> 0`},
-		{"transfer", `SELECT id, note, deleted_at FROM transfers WHERE trip_id = ? AND deleted_at <> 0`},
+		{"family", `SELECT id, name, deleted_at FROM families WHERE trip_id = ? AND deleted_at <> 0 ORDER BY name COLLATE NOCASE, id`},
+		{"person", `SELECT id, name, deleted_at FROM people WHERE trip_id = ? AND deleted_at <> 0 ORDER BY name COLLATE NOCASE, id`},
+		{"event", `SELECT id, name, deleted_at FROM events WHERE trip_id = ? AND deleted_at <> 0 ORDER BY name COLLATE NOCASE, id`},
+		{"bill", `SELECT id, description, deleted_at FROM bills WHERE trip_id = ? AND deleted_at <> 0 ORDER BY description COLLATE NOCASE, id`},
+		{"transfer", `SELECT id, note, deleted_at FROM transfers WHERE trip_id = ? AND deleted_at <> 0 ORDER BY note COLLATE NOCASE, id`},
 	}
 	for _, item := range queries {
 		rows, err := s.DB.Query(item.query, tripID)
