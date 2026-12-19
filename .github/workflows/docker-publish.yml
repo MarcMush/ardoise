@@ -112,4 +112,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" --verify-tag --generate-notes
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A release created from the GitHub UI already exists. Keep its
+            # notes, but fill them if they are empty.
+            if [ -z "$(gh release view "$TAG" --json body --jq '.body' | tr -d '[:space:]')" ]; then
+              notes=$(mktemp)
+              gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+                -f tag_name="$TAG" --jq '.body' > "$notes"
+              gh release edit "$TAG" --notes-file "$notes"
+            fi
+            exit 0
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes
